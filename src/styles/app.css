@@ -267,3 +267,21 @@ label.size-label img.absolute {
   @apply mt-1.5 shrink-0;
   accent-color: var(--color-orange-custom);
 }
+.new-banner {
+  background: linear-gradient(135deg, #f89736 0%, #f7b267 100%);
+  color: white;
+}
+.new-banner h2,
+.new-banner p {
+  color: white;
+}
+.new-pill {
+  @apply inline-block rounded-full bg-white text-orange-custom font-bold text-xs uppercase tracking-widest px-3 py-1;
+}
+.join-card {
+  @apply bg-white rounded-lg shadow-md p-5 shrink-0;
+  color: #504141;
+}
+.join-card p {
+  color: #504141;
+}

@@ -6,13 +6,23 @@
           <h1 class="text-3xl mb-4 font-bold">¡Bienvenidos!</h1>
           <p class="text-xl md:text-2xl leading-relaxed mb-8">Con <b>Rosca Virtual</b> comparte con tu familia y amigos la tradición de la Rosca de Reyes ¡Sin salir de casa!</p>
           <button class="btn-primary" @click="start">¡Crear Rosca Virtual!</button>
-          <div class="mt-6">
-            <p class="text-sm mb-2">¿Te invitaron a una rosca? Escribe el código de la sala:</p>
-            <JoinRoom />
-          </div>
         </div>
         <div class="mt-8 md:mt-0">
           <img src="/assets/img/header.png" alt="Rosca Virtual" style="max-width: 250px;">
+        </div>
+      </div>
+    </div>
+    <div class="new-banner">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 px-6 md:px-9 py-8">
+        <div class="max-w-2xl">
+          <span class="new-pill">¡Nuevo!</span>
+          <h2 class="text-2xl md:text-3xl font-bold mt-3 mb-2">Ahora cada quien parte desde su celular</h2>
+          <p class="text-base md:text-lg leading-relaxed">Crea una sala, comparte el link o el QR, y tu familia entra desde donde esté. Se parte por turnos y todos ven en vivo a quién le tocó el bebé.</p>
+        </div>
+        <div class="join-card">
+          <p class="font-bold mb-1">¿Te invitaron a una rosca?</p>
+          <p class="text-sm mb-3">Escribe el código de la sala:</p>
+          <JoinRoom />
         </div>
       </div>
     </div>
