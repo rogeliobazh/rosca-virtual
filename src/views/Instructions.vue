@@ -18,6 +18,7 @@
           <span class="new-pill">¡Nuevo!</span>
           <h2 class="text-2xl md:text-3xl font-bold mt-3 mb-2">Ahora cada quien parte desde su celular</h2>
           <p class="text-base md:text-lg leading-relaxed">Crea una sala, comparte el link o el QR, y tu familia entra desde donde esté. Se parte por turnos y todos ven en vivo a quién le tocó el bebé.</p>
+          <p class="text-sm mt-3 opacity-90">¿Prefieres partirla tú compartiendo pantalla? Tranqui, eso sigue funcionando igual que siempre.</p>
         </div>
         <div class="join-card">
           <p class="font-bold mb-1">¿Te invitaron a una rosca?</p>
