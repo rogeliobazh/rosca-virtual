@@ -15,7 +15,7 @@ Requiere Node 22 o superior (ver `.node-version`).
 npm install
 npm run dev        # http://localhost:5180
 npm run build      # genera dist/
-npm run preview    # sirve dist/ localmente
+npm run preview    # build + sirve dist/ con wrangler, como en producción
 ```
 
 ## Estructura
@@ -23,7 +23,7 @@ npm run preview    # sirve dist/ localmente
 ```
 index.html                 Entrada de Vite (meta tags, GA)
 public/assets/img/         Arte de las roscas, bebés y créditos (se sirve tal cual)
-public/_redirects          SPA fallback para Cloudflare Pages
+wrangler.jsonc             Config de Cloudflare: sirve dist/ con fallback de SPA
 public/_headers            Cache y headers de seguridad
 src/
   router.js                Rutas: / (instrucciones), /settings, /rosca
@@ -39,19 +39,23 @@ Para agregar un tamaño de rosca basta con añadir una entrada en `src/data/size
 su arte en `public/assets/img/<carpeta>/` y un bloque `.rosca-mesa.<key>` en
 `src/styles/app.css` con las medidas de la mesa.
 
-## Deploy en Cloudflare Pages
+## Deploy en Cloudflare (Workers con assets estáticos)
+
+`wrangler.jsonc` define el proyecto: no hay Worker script, solo los archivos de
+`dist/` servidos como assets, con fallback de SPA para `/settings` y `/rosca`.
 
 Opción recomendada: conectar el repo de GitHub desde el dashboard de Cloudflare
-(Workers & Pages → Create → Pages → Connect to Git) con esta configuración:
+(Workers & Pages → Create → Import a repository) con esta configuración:
 
-| Campo            | Valor           |
-| ---------------- | --------------- |
-| Build command    | `npm run build` |
-| Build output dir | `dist`          |
-| Node version     | `22` (lee `.node-version`) |
+| Campo           | Valor                 |
+| --------------- | --------------------- |
+| Build command   | `npm run build`       |
+| Deploy command  | `npx wrangler deploy` |
+| Path            | `/`                   |
 
-Cada push a `main` publica automáticamente. Los `_redirects` y `_headers` de
-`public/` se copian a `dist/` y Pages los aplica.
+No hay campo de "output directory": lo lee de `assets.directory` en
+`wrangler.jsonc`. Cada push a `main` publica automáticamente. El `_headers` de
+`public/` se copia a `dist/` y Cloudflare lo aplica.
 
 Alternativa manual desde tu máquina (pide login de Cloudflare la primera vez):
 
@@ -59,8 +63,8 @@ Alternativa manual desde tu máquina (pide login de Cloudflare la primera vez):
 npm run deploy
 ```
 
-Después, en el proyecto de Pages agrega el dominio `roscavirtual.com` en
-*Custom domains* y apunta el DNS (en GoDaddy, o migrando los nameservers a
+Después, en el proyecto agrega el dominio `roscavirtual.com` en *Settings →
+Domains & Routes* y apunta el DNS (en GoDaddy, o migrando los nameservers a
 Cloudflare) al destino que Cloudflare indique.
 
 ## Créditos

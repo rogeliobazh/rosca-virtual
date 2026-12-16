@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "deploy": "npm run build && npx wrangler pages deploy dist --project-name rosca-virtual"
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "pinia": "^3.0.3",
@@ -20,7 +20,8 @@
     "@tailwindcss/vite": "^4.1.16",
     "@vitejs/plugin-vue": "^6.0.1",
     "tailwindcss": "^4.1.16",
-    "vite": "^7.1.12"
+    "vite": "^7.1.12",
+    "wrangler": "^4.175.0"
   },
   "engines": {
     "node": ">=22"

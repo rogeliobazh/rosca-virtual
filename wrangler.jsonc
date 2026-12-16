@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rosca-virtual",
+  "compatibility_date": "2026-12-16",
+  // Sitio estático: no hay Worker script, solo assets compilados por Vite.
+  "assets": {
+    "directory": "./dist",
+    // Rutas de la SPA (/settings, /rosca) caen en index.html.
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash"
+  }
+}
