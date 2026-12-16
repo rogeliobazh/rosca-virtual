@@ -63,7 +63,12 @@
       <div class="flex flex-row justify-between pb-4 mt-8">
         <router-link to="/" class="btn-secondary">¿Cómo jugar?</router-link>
         <transition name="fade">
-          <button v-show="game.babies > 0" class="btn-primary" type="button" @click="startGame">¡Estamos listos!</button>
+          <div v-show="game.babies > 0" class="flex flex-col sm:flex-row gap-3 items-end sm:items-center">
+            <button class="btn-secondary" type="button" :disabled="creating" @click="createOnlineRoom">
+              {{ creating ? 'Creando sala…' : 'Crear sala con invitados' }}
+            </button>
+            <button class="btn-primary" type="button" @click="startGame">Jugar en mi pantalla</button>
+          </div>
         </transition>
       </div>
     </div>
@@ -72,9 +77,11 @@
 
 <script setup>
 import Swal from 'sweetalert2'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import SizePicker from '../components/SizePicker.vue'
 import { useGameStore, DEFAULT_CASTIGO } from '../stores/game'
+import { createRoom } from '../api/room'
 
 const BABY_TYPES = [
   { value: 'bebe', label: 'Bebé Jesús', image: 'HappyBebe.png' },
@@ -83,7 +90,22 @@ const BABY_TYPES = [
 
 const game = useGameStore()
 const router = useRouter()
+const creating = ref(false)
 
+// Online room: guests join from their own devices with a link or QR.
+async function createOnlineRoom() {
+  creating.value = true
+  try {
+    const code = await createRoom({ size: game.size, babyType: game.babyType, prizes: game.prizeList() })
+    router.push({ name: 'room', params: { code } })
+  } catch (error) {
+    Swal.fire({ icon: 'error', title: 'No se pudo crear la sala', text: error.message })
+  } finally {
+    creating.value = false
+  }
+}
+
+// Solo mode: the host cuts every slice while sharing the screen.
 async function startGame() {
   game.startGame()
   await Swal.fire({

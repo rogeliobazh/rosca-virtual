@@ -56,10 +56,14 @@ export const useGameStore = defineStore('game', {
       baby.type = type
       baby.text = type === 'premio' ? DEFAULT_PREMIO : DEFAULT_CASTIGO
     },
-    startGame() {
-      const prizes = this.edit
+    // The babies to hide, with defaults filled in when editing is off or a text is blank.
+    prizeList() {
+      return this.edit
         ? this.customBabies.map((b) => ({ text: b.text.trim() || (b.type === 'premio' ? DEFAULT_PREMIO : DEFAULT_CASTIGO), type: b.type }))
         : Array.from({ length: this.babies }, defaultBaby)
+    },
+    startGame() {
+      const prizes = this.prizeList()
       const slots = shuffle(Array.from({ length: this.size }, (_, i) => i)).slice(0, this.babies)
       this.game = {
         hidden: slots.map((piece, i) => ({ piece, ...prizes[i] })),

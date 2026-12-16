@@ -1,12 +1,21 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rosca-virtual",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-16",
-  // Sitio estático: no hay Worker script, solo assets compilados por Vite.
+  // Sitio estático compilado por Vite; el Worker solo atiende /api y /ws
+  // (salas multijugador) y deja todo lo demás a los assets.
   "assets": {
     "directory": "./dist",
-    // Rutas de la SPA (/settings, /rosca) caen en index.html.
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/ws/*"],
+    // Rutas de la SPA (/settings, /rosca, /r/ABCD) caen en index.html.
     "not_found_handling": "single-page-application",
     "html_handling": "auto-trailing-slash"
-  }
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "RoscaRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoscaRoom"] }],
+  "observability": { "enabled": true }
 }

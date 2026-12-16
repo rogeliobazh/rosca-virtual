@@ -1,44 +1,60 @@
 <template>
-  <div class="rosca-mesa mx-auto shadow-lg mt-6 mb-16" :class="layout.key">
-    <transition name="fade" mode="out-in">
-      <div v-if="game.piecesLeft > 0" class="rosca-container">
-        <div class="grid-container" :style="{ '--cols': layout.cols, '--rows': layout.rows }">
-          <button
-            v-for="piece in pieces"
-            :key="piece.index"
-            type="button"
-            class="rosca-piece"
-            :class="['side-' + piece.side, { cut: piece.cut }]"
-            :style="piece.style"
-            :disabled="piece.cut"
-            :aria-label="'Pieza ' + (piece.index + 1)"
-            @click="cut(piece.index)"
-          >
-            <span class="piece-number">{{ piece.index + 1 }}</span>
-          </button>
-        </div>
+  <!-- Narrow screens: a numbered grid the guest can actually tap. -->
+  <div v-if="compact" class="compact-board mx-auto px-4 mb-10">
+    <button
+      v-for="piece in pieces"
+      :key="piece.index"
+      type="button"
+      class="compact-piece"
+      :class="{ cut: piece.cut }"
+      :disabled="piece.cut || disabled"
+      :style="piece.cut ? { backgroundImage: piece.style.backgroundImage } : null"
+      @click="$emit('cut', piece.index)"
+    >
+      <span v-if="!piece.cut">{{ piece.index + 1 }}</span>
+    </button>
+  </div>
+
+  <div v-else class="rosca-mesa mx-auto shadow-lg mt-6 mb-16" :class="layout.key">
+    <div class="rosca-container">
+      <div class="grid-container" :style="{ '--cols': layout.cols, '--rows': layout.rows }">
+        <button
+          v-for="piece in pieces"
+          :key="piece.index"
+          type="button"
+          class="rosca-piece"
+          :class="['side-' + piece.side, { cut: piece.cut }]"
+          :style="piece.style"
+          :disabled="piece.cut || disabled"
+          :aria-label="'Pieza ' + (piece.index + 1)"
+          @click="$emit('cut', piece.index)"
+        >
+          <span class="piece-number">{{ piece.index + 1 }}</span>
+        </button>
       </div>
-      <ThankYou v-else />
-    </transition>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import Swal from 'sweetalert2'
-import ThankYou from './ThankYou.vue'
-import { useGameStore } from '../stores/game'
 import { ringPosition } from '../data/sizes'
 
-const game = useGameStore()
-const layout = computed(() => game.layout)
+const props = defineProps({
+  layout: { type: Object, required: true },
+  // piece index -> crumb number (1-3) for pieces already cut
+  crumbs: { type: Object, default: () => ({}) },
+  disabled: { type: Boolean, default: false },
+  compact: { type: Boolean, default: false },
+})
+defineEmits(['cut'])
 
-const imageUrl = (name) => `url(/assets/img/${layout.value.folder}/${name}.png)`
+const imageUrl = (name) => `url(/assets/img/${props.layout.folder}/${name}.png)`
 
 const pieces = computed(() =>
-  layout.value.images.map((image, index) => {
-    const { row, col, side } = ringPosition(index, layout.value.cols, layout.value.rows)
-    const crumb = game.game?.crumbs[index]
+  props.layout.images.map((image, index) => {
+    const { row, col, side } = ringPosition(index, props.layout.cols, props.layout.rows)
+    const crumb = props.crumbs[index]
     return {
       index,
       side,
@@ -51,23 +67,4 @@ const pieces = computed(() =>
     }
   }),
 )
-
-function cut(index) {
-  const baby = game.cutPiece(index)
-  if (baby === undefined) return
-  if (!baby) {
-    Swal.fire({ icon: 'info', title: 'UFFFFF', text: 'De la que te salvaste' })
-    return
-  }
-  const name = game.babyType === 'grogu' ? 'Grogu' : 'Bebe'
-  const punished = baby.type === 'castigo'
-  Swal.fire({
-    imageUrl: `/assets/img/${punished ? 'Sad' : 'Happy'}${name}.png`,
-    imageHeight: 300,
-    imageAlt: name,
-    title: punished ? '¡OH-UH!' : '¡YAY!',
-    text: baby.text,
-    confirmButtonText: 'Seguir jugando',
-  })
-}
 </script>

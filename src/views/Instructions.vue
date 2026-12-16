@@ -7,10 +7,18 @@
             <h1 class="text-3xl mb-4 font-bold">¡Bienvenidos!</h1>
             <p class="text-2xl leading-relaxed mb-8">Con <b>Rosca Virtual</b> comparte con tu familia y amigos la tradición de la Rosca de Reyes ¡Sin salir de casa!</p>
             <button class="btn-primary mb-4 md:mb-0" @click="start">¡Crear Rosca Virtual!</button>
+            <div class="mt-6">
+              <p class="text-sm mb-2">¿Te invitaron a una rosca? Escribe el código de la sala:</p>
+              <JoinRoom />
+            </div>
           </template>
           <template v-else>
             <h1 class="text-3xl mb-4 font-bold">¡Lo sentimos mucho!</h1>
             <p class="text-base leading-relaxed my-2">En este momento las roscas se parten en bandejas más grandes que tu celular. <b>Utiliza tu computadora</b> e invita a tu familia y amigos para disfrutarla al máximo!</p>
+            <div class="my-4">
+              <p class="text-sm mb-2">¿Te invitaron a una rosca? Escribe el código de la sala:</p>
+              <JoinRoom />
+            </div>
             <p class="text-xs leading-relaxed my-2">Pst, pst, visítanos en nuestra página de <a :href="SOCIAL.facebook" class="font-bold" target="_blank" rel="noopener">Facebook</a> y ve por un chocolatito para acompañar tu rosca.</p>
           </template>
         </div>
@@ -24,7 +32,9 @@
         <h3 class="section-title">¿Cómo empezar?</h3>
         <div class="flex flex-col md:flex-row justify-between">
           <div class="max-w-xl">
-            <p class="text-base leading-relaxed">Para utilizar Rosca Virtual es indispensable poder compartir tu pantalla con tus amigos. <br>¡Puedes usar una de estas herramientas!</p>
+            <p class="text-base leading-relaxed">Hay dos formas de jugar:</p>
+            <p class="text-base leading-relaxed mt-2"><b>Sala con invitados:</b> creas la rosca, compartes un link o QR, y cada quien parte su pieza desde su propio celular o computadora. Todos ven en vivo lo que sale.</p>
+            <p class="text-base leading-relaxed mt-2"><b>En tu pantalla:</b> tú partes las piezas mientras compartes pantalla por videollamada.</p>
             <p class="text-base leading-relaxed mt-2 md:mt-6"><b>Pro Tip:</b> ¡No compartas tu pantalla hasta que tengas lista tu rosca!</p>
           </div>
           <div class="flex flex-row justify-center md:justify-between items-center my-4 md:my-0">
@@ -72,8 +82,8 @@
       </section>
 
       <section class="mb-8">
-        <h3 class="section-title">Paso 5: Tu rosca está lista ¡COMPARTE TU PANTALLA!</h3>
-        <p class="text-base leading-relaxed max-w-xl">Ahora sí ¡a disfrutar la Rosca Virtual con tus seres queridos! <b>No olvides compartir tu pantalla</b> para que todos disfruten el momento.</p>
+        <h3 class="section-title">Paso 5: Tu rosca está lista ¡INVITA A TU GENTE!</h3>
+        <p class="text-base leading-relaxed max-w-xl">Elige <b>Crear sala con invitados</b> para repartir el link, o <b>Jugar en mi pantalla</b> y comparte tu pantalla. ¡A disfrutar la Rosca Virtual con tus seres queridos!</p>
         <div v-if="!mobile" class="text-center py-4">
           <button class="btn-primary" @click="start">¡Crear Rosca Virtual!</button>
         </div>
@@ -85,6 +95,7 @@
 <script setup>
 import { useRouter } from 'vue-router'
 import SizePicker from '../components/SizePicker.vue'
+import JoinRoom from '../components/JoinRoom.vue'
 import { isMobile } from '../composables/useMobile'
 import { SOCIAL } from '../data/credits'
 

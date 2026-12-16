@@ -4,8 +4,18 @@ Comparte la tradición de la Rosca de Reyes con tu familia y amigos sin salir de
 el anfitrión arma la rosca, comparte su pantalla por videollamada y cada invitado
 elige qué pieza partir. Vive en [roscavirtual.com](https://roscavirtual.com/).
 
-Es un sitio 100 % estático: Vue 3 + Vite + Tailwind 4, sin backend. Todo el estado
-del juego se guarda en `localStorage`, así que recargar la página no pierde la partida.
+Dos formas de jugar:
+
+- **Sala con invitados:** el anfitrión crea la rosca y comparte un link o QR
+  (`roscavirtual.com/r/ABCD`). Cada invitado entra desde su propio celular o
+  computadora, escribe su nombre y parte piezas; todos ven en vivo qué salió.
+- **En tu pantalla:** el anfitrión parte todas las piezas mientras comparte
+  pantalla por videollamada. Funciona sin conexión al servidor.
+
+Frontend: Vue 3 + Vite + Tailwind 4. Backend: un Cloudflare Worker con un
+Durable Object por sala (WebSockets), sin base de datos externa. Las salas se
+borran solas 24 horas después de crearse. El modo local guarda la partida en
+`localStorage`, así que recargar la página no la pierde.
 
 ## Desarrollo
 
@@ -13,25 +23,32 @@ Requiere Node 22 o superior (ver `.node-version`).
 
 ```bash
 npm install
-npm run dev        # http://localhost:5180
+npm run dev:worker # Worker + salas en http://localhost:8790 (terminal 1)
+npm run dev        # Vite en http://localhost:5180, con proxy de /api y /ws (terminal 2)
 npm run build      # genera dist/
-npm run preview    # build + sirve dist/ con wrangler, como en producción
+npm run preview    # build + sirve todo con wrangler en :8790, como en producción
 ```
+
+Para probar el modo con invitados en local abre la sala en dos pestañas; en la
+segunda borra `rosca:player` de localStorage para entrar como otra persona.
 
 ## Estructura
 
 ```
 index.html                 Entrada de Vite (meta tags, GA)
 public/assets/img/         Arte de las roscas, bebés y créditos (se sirve tal cual)
-wrangler.jsonc             Config de Cloudflare: sirve dist/ con fallback de SPA
+wrangler.jsonc             Config de Cloudflare: Worker + Durable Object + assets de dist/
+worker/index.js            Worker: /api/rooms (crear/consultar), /ws/:code, resto a assets
+worker/room.js             Durable Object RoscaRoom: estado secreto de la sala y WebSockets
 public/_headers            Cache y headers de seguridad
 src/
-  router.js                Rutas: / (instrucciones), /settings, /rosca
-  stores/game.js           Estado del juego (Pinia, persistido en localStorage)
+  router.js                Rutas: / (instrucciones), /settings, /rosca, /r/:code
+  api/room.js              Cliente HTTP + WebSocket de las salas (reconexión automática)
+  stores/game.js           Estado del modo local (Pinia, persistido en localStorage)
   data/sizes.js            Tamaños de rosca: grilla, arte de cada pieza
   data/credits.js          Créditos y redes sociales
-  views/                   Pantallas: Instructions, Settings, Rosca
-  components/RoscaBoard.vue  Tablero (un solo componente para los 4 tamaños)
+  views/                   Pantallas: Instructions, Settings, Rosca (local), Room (sala)
+  components/RoscaBoard.vue  Tablero (un componente para los 4 tamaños; cuadrícula en móvil)
   styles/app.css           Tailwind + estilos del tablero
 ```
 
@@ -41,8 +58,9 @@ su arte en `public/assets/img/<carpeta>/` y un bloque `.rosca-mesa.<key>` en
 
 ## Deploy en Cloudflare (Workers con assets estáticos)
 
-`wrangler.jsonc` define el proyecto: no hay Worker script, solo los archivos de
-`dist/` servidos como assets, con fallback de SPA para `/settings` y `/rosca`.
+`wrangler.jsonc` define el proyecto: el Worker de `worker/` atiende `/api/*` y
+`/ws/*`, y todo lo demás se sirve desde `dist/` con fallback de SPA. El Durable
+Object `RoscaRoom` usa almacenamiento SQLite, disponible en el plan Free.
 
 Opción recomendada: conectar el repo de GitHub desde el dashboard de Cloudflare
 (Workers & Pages → Create → Import a repository) con esta configuración:

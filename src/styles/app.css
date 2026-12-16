@@ -176,3 +176,60 @@ label.size-label img.absolute {
 .thank-you label {
   color: #504141;
 }
+
+/* ---- Rooms ---- */
+.status-dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 9999px;
+  background: #9ca3af;
+  margin-right: 0.25rem;
+}
+.status-dot.open {
+  background: #22c55e;
+}
+.status-dot.connecting,
+.status-dot.reconnecting {
+  background: #f59e0b;
+}
+.player-chip {
+  @apply inline-flex items-center bg-white border border-gray-200 rounded-full px-3 py-1 text-sm shadow-sm;
+}
+.player-chip.me {
+  @apply border-orange-custom;
+}
+.player-chip.offline {
+  opacity: 0.55;
+}
+.compact-board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  max-width: 420px;
+}
+.compact-piece {
+  aspect-ratio: 1;
+  border-radius: 0.75rem;
+  background-color: #e9bf7d;
+  color: #543e59;
+  font-weight: 700;
+  font-size: 1.25rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+}
+.compact-piece.cut {
+  background-color: #f5f3de;
+  cursor: default;
+}
+.compact-piece:disabled:not(.cut) {
+  opacity: 0.6;
+  cursor: wait;
+}
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
