@@ -14,8 +14,16 @@
     "html_handling": "auto-trailing-slash"
   },
   "durable_objects": {
-    "bindings": [{ "name": "ROOMS", "class_name": "RoscaRoom" }]
+    "bindings": [
+      { "name": "ROOMS", "class_name": "RoscaRoom" },
+      // Contadores de uso globales; el panel /admin los lee con ADMIN_TOKEN
+      // (secreto del Worker, nunca en el repo).
+      { "name": "STATS", "class_name": "RoscaStats" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoscaRoom"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["RoscaRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["RoscaStats"] }
+  ],
   "observability": { "enabled": true }
 }

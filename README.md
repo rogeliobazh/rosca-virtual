@@ -92,6 +92,24 @@ Después, en el proyecto agrega el dominio `roscavirtual.com` en *Settings →
 Domains & Routes* y apunta el DNS (en GoDaddy, o migrando los nameservers a
 Cloudflare) al destino que Cloudflare indique.
 
+## Panel de uso (`/admin`)
+
+`roscavirtual.com/admin` muestra conteos por día: salas creadas, jugadores,
+piezas partidas, roscas terminadas y partidas en modo "mi pantalla". Solo
+números; no se guardan nombres, códigos ni IPs.
+
+Se protege con el secreto `ADMIN_TOKEN` del Worker. Para definirlo o
+cambiarlo: Cloudflare → Workers & Pages → rosca-virtual → Settings →
+Variables and Secrets → Add → tipo *Secret*, nombre `ADMIN_TOKEN`. O desde
+la terminal, con `wrangler login` hecho:
+
+```bash
+npx wrangler secret put ADMIN_TOKEN
+```
+
+En local se lee de `.dev.vars` (ignorado por git), por ejemplo
+`ADMIN_TOKEN=prueba-local`. Sin el secreto, `/api/stats` responde 503.
+
 ## Créditos
 
 Diseño: [@Alejandrama_](https://x.com/Alejandrama_), [@bazh_](https://x.com/bazh_),

@@ -112,6 +112,8 @@ async function createOnlineRoom() {
 // Solo mode: the host cuts every slice while sharing the screen.
 async function startGame() {
   game.startGame()
+  // Usage counter only; no data about the game is sent.
+  fetch('/api/events', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"type":"solo"}', keepalive: true }).catch(() => {})
   await Swal.fire({
     title: '¡Cocinando!',
     html: '<p class="text-center text-base leading-6 mb-2">Ve preparando tu cafecito.</p>' +

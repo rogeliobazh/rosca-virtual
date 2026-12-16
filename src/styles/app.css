@@ -285,3 +285,6 @@ label.size-label img.absolute {
 .join-card p {
   color: #504141;
 }
+.stat-card {
+  @apply rounded-lg border border-gray-200 p-4 text-center;
+}

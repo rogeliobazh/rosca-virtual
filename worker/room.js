@@ -59,6 +59,16 @@ export class RoscaRoom extends DurableObject {
     })
   }
 
+  // Usage counters live in a global Durable Object; never block on them.
+  count(event) {
+    try {
+      const stub = this.env.STATS.get(this.env.STATS.idFromName('global'))
+      this.ctx.waitUntil(stub.record(event).catch(() => {}))
+    } catch {
+      /* stats are best effort */
+    }
+  }
+
   // ---- RPC called from the Worker ----
 
   async create(code, settings) {
@@ -84,6 +94,7 @@ export class RoscaRoom extends DurableObject {
     }
     await this.save()
     await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS)
+    this.count('rooms')
     return { code, hostToken: this.room.hostToken }
   }
 
@@ -164,6 +175,7 @@ export class RoscaRoom extends DurableObject {
         return this.send(ws, { type: 'error', message: 'La sala está llena' })
       }
       playerId = playerId || randomToken()
+      this.count('players')
     }
     this.room.players[playerId] = { name, isHost: isHost || known?.isHost || false }
     // Late arrivals queue at the end; nobody is in the order twice.
@@ -205,6 +217,8 @@ export class RoscaRoom extends DurableObject {
     if (room.used.length >= room.size) room.status = 'finished'
     else if (room.mode === 'turns') this.advanceTurn()
     await this.save()
+    this.count('cuts')
+    if (room.status === 'finished') this.count('finished')
 
     this.broadcast({ type: 'cut', cut: entry })
     this.broadcastState()
@@ -235,6 +249,7 @@ export class RoscaRoom extends DurableObject {
       case 'end':
         if (room.status === 'finished') return
         room.status = 'finished'
+        this.count('finished')
         break
     }
     await this.save()
