@@ -263,3 +263,7 @@ label.size-label img.absolute {
   cursor: not-allowed;
   filter: saturate(0.6);
 }
+.mode-radio {
+  @apply mt-1.5 shrink-0;
+  accent-color: var(--color-orange-custom);
+}

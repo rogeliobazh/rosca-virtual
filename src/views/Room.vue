@@ -59,12 +59,12 @@
         <template v-if="isHost">
           <div class="mb-6">
             <p class="font-bold mb-2">¿Cómo se parte?</p>
-            <label class="flex items-start gap-2 mb-2 cursor-pointer">
-              <input type="radio" value="turns" :checked="room.mode === 'turns'" @change="live.setMode('turns')">
+            <label class="flex items-start gap-3 mb-3 cursor-pointer">
+              <input type="radio" value="turns" :checked="room.mode === 'turns'" class="mode-radio" @change="live.setMode('turns')">
               <span><b>Por turnos</b> · uno a la vez siguiendo el orden, y se le da la vuelta hasta que se acabe la rosca.</span>
             </label>
-            <label class="flex items-start gap-2 cursor-pointer">
-              <input type="radio" value="free" :checked="room.mode === 'free'" @change="live.setMode('free')">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="radio" value="free" :checked="room.mode === 'free'" class="mode-radio" @change="live.setMode('free')">
               <span><b>Todos a la vez</b> · cada quien parte cuando quiera. Caos garantizado.</span>
             </label>
           </div>

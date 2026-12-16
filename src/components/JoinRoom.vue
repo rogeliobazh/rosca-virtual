@@ -1,5 +1,5 @@
 <template>
-  <form class="flex flex-row items-stretch gap-2 justify-center" @submit.prevent="join">
+  <form class="flex flex-row items-stretch gap-2" @submit.prevent="join">
     <input
       v-model="code"
       type="text"

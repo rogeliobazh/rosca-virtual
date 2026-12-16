@@ -13,9 +13,11 @@ Dos formas de jugar:
   la rosca se acaba, o todos a la vez si así lo prefiere. El servidor valida
   cada corte, así que nadie puede partir fuera de turno ni ver dónde están los
   bebés. El anfitrión puede saltar un turno o terminar la rosca; al final se
-  revelan los bebés que nadie encontró.
+  revelan los bebés que nadie encontró. Se puede crear y jugar desde un
+  celular.
 - **En tu pantalla:** el anfitrión parte todas las piezas mientras comparte
-  pantalla por videollamada. Funciona sin conexión al servidor.
+  pantalla por videollamada. Funciona sin conexión al servidor y necesita una
+  computadora.
 
 Frontend: Vue 3 + Vite + Tailwind 4. Backend: un Cloudflare Worker con un
 Durable Object por sala (WebSockets), sin base de datos externa. Las salas se

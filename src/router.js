@@ -19,10 +19,10 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
-  // Guests join rooms from any device; the solo (screen-share) flow is desktop only.
-  if (to.name === 'instructions' || to.name === 'room') return true
-  if (isMobile()) return { name: 'instructions' }
+  // Rooms are created and joined from any device; the solo (screen-share)
+  // flow needs a big screen, so phones are sent back to settings.
   if (to.name === 'rosca') {
+    if (isMobile()) return { name: 'settings' }
     const game = useGameStore()
     if (!game.game) return { name: 'settings' }
   }
