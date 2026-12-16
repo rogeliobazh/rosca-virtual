@@ -1,12 +1,17 @@
 // One Durable Object per room. Holds the secret baby positions, who cut what,
-// and the connected players. Uses the WebSocket hibernation API so idle rooms
-// cost nothing. Rooms delete themselves 24 hours after creation.
+// the turn order and the connected players. Uses the WebSocket hibernation API
+// so idle rooms cost nothing. Rooms delete themselves 24 hours after creation.
+//
+// Lifecycle: lobby (players join, host picks order and mode) -> playing
+// (turns go round and round until every slice is cut, or the host ends it)
+// -> finished (unfound babies are revealed).
 import { DurableObject } from 'cloudflare:workers'
 
 const ROOM_TTL_MS = 24 * 60 * 60 * 1000
 const SIZES = [10, 20, 30, 50]
 const BABY_TYPES = ['bebe', 'grogu']
 const PRIZE_TYPES = ['castigo', 'premio']
+const MODES = ['turns', 'free']
 const MAX_BABIES = 35
 const MAX_NAME = 20
 const MAX_PRIZE_TEXT = 120
@@ -47,6 +52,10 @@ export class RoscaRoom extends DurableObject {
     this.room = null
     ctx.blockConcurrencyWhile(async () => {
       this.room = (await ctx.storage.get('room')) || null
+      // Rooms created before lobbies and turns existed: keep them playable.
+      if (this.room && !this.room.order) {
+        Object.assign(this.room, { order: Object.keys(this.room.players), turn: 0, status: 'playing', mode: 'free' })
+      }
     })
   }
 
@@ -66,6 +75,10 @@ export class RoscaRoom extends DurableObject {
       hidden: slots.map((piece, i) => ({ piece, ...prizes[i] })),
       used: [],
       players: {},
+      order: [],
+      turn: 0,
+      status: 'lobby',
+      mode: 'turns',
       hostToken: randomToken(),
       createdAt: Date.now(),
     }
@@ -103,25 +116,41 @@ export class RoscaRoom extends DurableObject {
     } catch {
       return this.send(ws, { type: 'error', message: 'Mensaje inválido' })
     }
+    if (msg.type === 'join') return this.join(ws, msg)
+
+    const player = this.playerOf(ws)
+    if (!player) return this.send(ws, { type: 'error', message: 'Primero únete a la sala' })
+
     switch (msg.type) {
-      case 'join':
-        return this.join(ws, msg)
       case 'cut':
-        return this.cut(ws, msg)
+        return this.cut(ws, player, msg)
+      case 'start':
+      case 'shuffle':
+      case 'mode':
+      case 'skip':
+      case 'end':
+        if (!player.isHost) return this.send(ws, { type: 'error', message: 'Solo el anfitrión puede hacer eso' })
+        return this.hostAction(ws, msg)
       default:
         return this.send(ws, { type: 'error', message: 'Acción desconocida' })
     }
   }
 
-  async webSocketClose(ws) {
-    this.broadcast({ type: 'players', players: this.playerList() })
+  async webSocketClose() {
+    this.broadcastState()
   }
 
-  async webSocketError(ws) {
-    this.broadcast({ type: 'players', players: this.playerList() })
+  async webSocketError() {
+    this.broadcastState()
   }
 
-  // ---- Game actions ----
+  // ---- Players ----
+
+  playerOf(ws) {
+    const { playerId } = ws.deserializeAttachment() || {}
+    const player = playerId && this.room.players[playerId]
+    return player ? { id: playerId, ...player } : null
+  }
 
   async join(ws, msg) {
     const isHost = typeof msg.hostToken === 'string' && msg.hostToken === this.room.hostToken
@@ -129,49 +158,97 @@ export class RoscaRoom extends DurableObject {
     if (!name) return this.send(ws, { type: 'error', message: 'Escribe tu nombre' })
 
     let playerId = typeof msg.playerId === 'string' && /^[a-z0-9-]{8,40}$/i.test(msg.playerId) ? msg.playerId : null
-    if (!playerId || !this.room.players[playerId]) {
+    const known = playerId && this.room.players[playerId]
+    if (!known) {
       if (Object.keys(this.room.players).length >= MAX_PLAYERS) {
         return this.send(ws, { type: 'error', message: 'La sala está llena' })
       }
       playerId = playerId || randomToken()
     }
-    this.room.players[playerId] = { name, isHost: isHost || this.room.players[playerId]?.isHost || false }
+    this.room.players[playerId] = { name, isHost: isHost || known?.isHost || false }
+    // Late arrivals queue at the end; nobody is in the order twice.
+    if (!this.room.order.includes(playerId)) this.room.order.push(playerId)
     await this.save()
 
     ws.serializeAttachment({ playerId })
-    this.send(ws, {
-      type: 'state',
-      room: this.publicState(),
-      you: { id: playerId, name, isHost: this.room.players[playerId].isHost },
-    })
-    this.broadcast({ type: 'players', players: this.playerList() }, ws)
+    this.send(ws, { type: 'joined', you: { id: playerId, name, isHost: this.room.players[playerId].isHost } })
+    this.broadcastState()
   }
 
-  async cut(ws, msg) {
-    const { playerId } = ws.deserializeAttachment() || {}
-    const player = playerId && this.room.players[playerId]
-    if (!player) return this.send(ws, { type: 'error', message: 'Primero únete a la sala' })
+  // ---- Game actions ----
 
+  async cut(ws, player, msg) {
+    const room = this.room
+    if (room.status !== 'playing') {
+      return this.send(ws, { type: 'error', message: room.status === 'lobby' ? 'La rosca aún no empieza' : 'La rosca ya terminó' })
+    }
+    if (room.mode === 'turns' && this.currentPlayerId() !== player.id) {
+      return this.send(ws, { type: 'error', message: 'No es tu turno' })
+    }
     const piece = Number(msg.piece)
-    if (!Number.isInteger(piece) || piece < 0 || piece >= this.room.size) {
+    if (!Number.isInteger(piece) || piece < 0 || piece >= room.size) {
       return this.send(ws, { type: 'error', message: 'Pieza inválida' })
     }
-    if (this.room.used.some((u) => u.piece === piece)) {
+    if (room.used.some((u) => u.piece === piece)) {
       return this.send(ws, { type: 'error', message: 'Esa pieza ya se partió' })
     }
 
-    const baby = this.room.hidden.find((h) => h.piece === piece)
+    const baby = room.hidden.find((h) => h.piece === piece)
     const entry = {
       piece,
-      by: playerId,
+      by: player.id,
       name: player.name,
       crumb: 1 + Math.floor(Math.random() * 3),
       result: baby ? { text: baby.text, type: baby.type } : null,
     }
-    this.room.used.push(entry)
+    room.used.push(entry)
+    if (room.used.length >= room.size) room.status = 'finished'
+    else if (room.mode === 'turns') this.advanceTurn()
     await this.save()
 
-    this.broadcast({ type: 'cut', cut: entry, finished: this.room.used.length >= this.room.size })
+    this.broadcast({ type: 'cut', cut: entry })
+    this.broadcastState()
+  }
+
+  async hostAction(ws, msg) {
+    const room = this.room
+    switch (msg.type) {
+      case 'start':
+        if (room.status !== 'lobby') return this.send(ws, { type: 'error', message: 'La rosca ya empezó' })
+        if (room.order.length === 0) return this.send(ws, { type: 'error', message: 'No hay nadie en la sala' })
+        room.status = 'playing'
+        room.turn = 0
+        break
+      case 'shuffle':
+        if (room.status !== 'lobby') return this.send(ws, { type: 'error', message: 'Solo se puede revolver antes de empezar' })
+        shuffle(room.order)
+        break
+      case 'mode':
+        if (room.status !== 'lobby') return this.send(ws, { type: 'error', message: 'Solo se puede cambiar antes de empezar' })
+        if (!MODES.includes(msg.mode)) return this.send(ws, { type: 'error', message: 'Modo inválido' })
+        room.mode = msg.mode
+        break
+      case 'skip':
+        if (room.status !== 'playing' || room.mode !== 'turns') return this.send(ws, { type: 'error', message: 'No hay turno que saltar' })
+        this.advanceTurn()
+        break
+      case 'end':
+        if (room.status === 'finished') return
+        room.status = 'finished'
+        break
+    }
+    await this.save()
+    this.broadcastState()
+  }
+
+  currentPlayerId() {
+    const { order, turn } = this.room
+    return order.length ? order[turn % order.length] : null
+  }
+
+  advanceTurn() {
+    const { order } = this.room
+    if (order.length) this.room.turn = (this.room.turn + 1) % order.length
   }
 
   // ---- Helpers ----
@@ -180,25 +257,34 @@ export class RoscaRoom extends DurableObject {
     await this.ctx.storage.put('room', this.room)
   }
 
-  playerList() {
+  onlineIds() {
     const online = new Set()
     for (const ws of this.ctx.getWebSockets()) {
       const { playerId } = ws.deserializeAttachment() || {}
       if (playerId) online.add(playerId)
     }
-    return Object.entries(this.room.players).map(([id, p]) => ({ id, name: p.name, isHost: p.isHost, online: online.has(id) }))
+    return online
   }
 
   publicState() {
     const r = this.room
+    const online = this.onlineIds()
+    const players = r.order
+      .filter((id) => r.players[id])
+      .map((id) => ({ id, name: r.players[id].name, isHost: r.players[id].isHost, online: online.has(id) }))
+    const cutPieces = new Set(r.used.map((u) => u.piece))
     return {
       code: r.code,
       size: r.size,
       babyType: r.babyType,
       babies: r.hidden.length,
+      status: r.status,
+      mode: r.mode,
       used: r.used,
-      players: this.playerList(),
-      finished: r.used.length >= r.size,
+      players,
+      currentPlayerId: r.status === 'playing' && r.mode === 'turns' ? this.currentPlayerId() : null,
+      // Only once the rosca is over: where the babies nobody found were hiding.
+      reveal: r.status === 'finished' ? r.hidden.filter((h) => !cutPieces.has(h.piece)) : [],
     }
   }
 
@@ -210,15 +296,18 @@ export class RoscaRoom extends DurableObject {
     }
   }
 
-  broadcast(data, except = null) {
+  broadcast(data) {
     const payload = JSON.stringify(data)
     for (const ws of this.ctx.getWebSockets()) {
-      if (ws === except) continue
       try {
         ws.send(payload)
       } catch {
         /* socket already gone */
       }
     }
+  }
+
+  broadcastState() {
+    this.broadcast({ type: 'state', room: this.publicState() })
   }
 }

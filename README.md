@@ -8,7 +8,12 @@ Dos formas de jugar:
 
 - **Sala con invitados:** el anfitrión crea la rosca y comparte un link o QR
   (`roscavirtual.com/r/ABCD`). Cada invitado entra desde su propio celular o
-  computadora, escribe su nombre y parte piezas; todos ven en vivo qué salió.
+  computadora y escribe su nombre. En la sala de espera el anfitrión elige el
+  orden (o lo revuelve) y arranca; se parte por turnos dando vueltas hasta que
+  la rosca se acaba, o todos a la vez si así lo prefiere. El servidor valida
+  cada corte, así que nadie puede partir fuera de turno ni ver dónde están los
+  bebés. El anfitrión puede saltar un turno o terminar la rosca; al final se
+  revelan los bebés que nadie encontró.
 - **En tu pantalla:** el anfitrión parte todas las piezas mientras comparte
   pantalla por videollamada. Funciona sin conexión al servidor.
 

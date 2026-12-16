@@ -233,3 +233,33 @@ label.size-label img.absolute {
   opacity: 0.6;
   cursor: wait;
 }
+.player-chip.turn {
+  @apply border-orange-custom bg-orange-custom text-white;
+}
+.player-chip.turn .status-dot {
+  background: white;
+}
+.turn-banner {
+  @apply max-w-2xl mx-auto text-center rounded-lg px-4 py-3 mb-4 bg-white shadow-md text-lg;
+}
+.turn-banner.mine {
+  @apply bg-orange-custom text-white font-bold;
+  animation: pulse-turn 1.2s ease-in-out infinite;
+}
+.turn-banner.mine *,
+.player-chip.turn * {
+  color: inherit;
+}
+@keyframes pulse-turn {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(248, 151, 54, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(248, 151, 54, 0);
+  }
+}
+.rosca-piece:disabled:not(.cut) {
+  cursor: not-allowed;
+  filter: saturate(0.6);
+}

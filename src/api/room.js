@@ -64,20 +64,15 @@ export function connectRoom(code, { name, playerId, hostToken }) {
         return
       }
       switch (msg.type) {
-        case 'state':
-          state.room = msg.room
+        case 'joined':
           state.you = msg.you
           state.status = 'open'
           state.error = null
           break
-        case 'players':
-          if (state.room) state.room.players = msg.players
+        case 'state':
+          state.room = msg.room
           break
         case 'cut':
-          if (state.room) {
-            state.room.used.push(msg.cut)
-            state.room.finished = msg.finished
-          }
           emit('cut', msg.cut)
           break
         case 'error':
@@ -95,6 +90,10 @@ export function connectRoom(code, { name, playerId, hostToken }) {
     }
   }
 
+  const send = (data) => {
+    if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(data))
+  }
+
   open()
 
   return {
@@ -102,9 +101,12 @@ export function connectRoom(code, { name, playerId, hostToken }) {
     on(event, fn) {
       ;(listeners[event] ||= []).push(fn)
     },
-    cut(piece) {
-      if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'cut', piece }))
-    },
+    cut: (piece) => send({ type: 'cut', piece }),
+    start: () => send({ type: 'start' }),
+    shuffle: () => send({ type: 'shuffle' }),
+    setMode: (mode) => send({ type: 'mode', mode }),
+    skip: () => send({ type: 'skip' }),
+    end: () => send({ type: 'end' }),
     close() {
       closed = true
       ws?.close()
