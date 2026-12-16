@@ -1,0 +1,178 @@
+@import 'tailwindcss';
+@import 'sweetalert2/dist/sweetalert2.min.css';
+
+@theme {
+  --color-orange-custom: #f89736;
+  --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-gray-50 antialiased;
+    color: #504141;
+  }
+  a {
+    color: inherit;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply py-3 px-4 bg-orange-custom text-white font-semibold rounded-lg cursor-pointer inline-block;
+  }
+  .btn-secondary {
+    @apply py-3 px-4 bg-white text-orange-custom font-semibold rounded-lg border border-orange-custom cursor-pointer inline-block;
+  }
+  .section-title {
+    @apply text-2xl font-bold leading-relaxed text-orange-custom mb-4;
+  }
+}
+
+/* ---- Form helpers ---- */
+.hide-radio {
+  position: absolute;
+  left: -1500000px;
+}
+
+input[type='radio']:checked + label {
+  @apply border-orange-custom;
+}
+input[type='radio']:checked + label .text-helper {
+  @apply bg-orange-custom text-white;
+}
+input[type='radio']:checked + label.label-button {
+  @apply border-orange-custom bg-orange-custom text-white font-semibold;
+}
+
+label.size-label {
+  width: 200px;
+  height: 98px;
+  background-color: #e9bf7d;
+  display: block;
+  margin: 0 1rem;
+  cursor: pointer;
+}
+label.size-label img.absolute {
+  top: -5px;
+}
+
+/* ---- Transitions ---- */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.5s;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* ---- SweetAlert ---- */
+.swal2-styled.swal2-confirm {
+  background-color: #f89736 !important;
+}
+.swal2-timer-progress-bar {
+  background-color: #f89736 !important;
+}
+
+/* ---- Board ----
+   The table (.rosca-mesa) keeps the aspect ratio of its artwork and scales
+   with the viewport; the ring of slices inside is a CSS grid whose cells keep
+   the aspect ratio of the slice artwork, so every size fits any screen. */
+.rosca-mesa {
+  width: 100%;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border-radius: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rosca-mesa.chica {
+  max-width: 800px;
+  aspect-ratio: 800 / 400;
+  background-image: url('/assets/img/small/mesa.png');
+  --ring-width: 75%;
+  --piece-ratio: 150 / 100;
+}
+.rosca-mesa.mediana {
+  max-width: 1120px;
+  aspect-ratio: 1120 / 600;
+  background-image: url('/assets/img/medium/mesa.png');
+  --ring-width: 85.7%;
+  --piece-ratio: 120 / 100;
+}
+.rosca-mesa.grande {
+  max-width: 1200px;
+  aspect-ratio: 1200 / 680;
+  background-image: url('/assets/img/large/mesa.png');
+  --ring-width: 85.3%;
+  --piece-ratio: 93 / 80;
+}
+.rosca-mesa.extra {
+  max-width: 1400px;
+  aspect-ratio: 1400 / 620;
+  background-image: url('/assets/img/extra/mesa.png');
+  --ring-width: 85.7%;
+  --piece-ratio: 1 / 1;
+}
+
+.rosca-container {
+  width: var(--ring-width);
+  margin: 0 auto;
+}
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), auto);
+}
+.rosca-piece {
+  position: relative;
+  aspect-ratio: var(--piece-ratio);
+  width: 100%;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  cursor: url('/assets/img/knife.png'), pointer;
+  border: 0;
+  padding: 0;
+}
+.rosca-piece.cut {
+  cursor: default;
+}
+.piece-number {
+  position: absolute;
+  color: #543e59;
+  font-weight: 700;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 1);
+  line-height: 1;
+}
+.side-top .piece-number {
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 10px;
+}
+.side-bottom .piece-number {
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 10px;
+}
+.side-left .piece-number {
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-right: 10px;
+}
+.side-right .piece-number {
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: 10px;
+}
+.rosca-mesa.extra .piece-number {
+  font-size: 0.8rem;
+}
+.thank-you p,
+.thank-you label {
+  color: #504141;
+}
